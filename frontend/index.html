@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Self-Correcting RAG &amp; Hallucination Detection</title>
+  <style>
+    body { font-family: Inter, system-ui, sans-serif; background: #0a0c12; color: #f3f4f6; margin: 0; padding: 28px; }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .card { background: #121520; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    input { width: 100%; background: #090b10; color: #fff; border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 10px; box-sizing: border-box; margin-bottom: 8px; }
+    button { background: #10b981; color: #052e16; border: none; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Self-Correcting RAG &amp; Hallucination Detection</h1>
+    <div class="card">
+      <input id="q" placeholder="Ask a question..." />
+      <input id="claim" placeholder="Optional: test a candidate claim for hallucination..." />
+      <button onclick="runAsk()">Retrieve &amp; Verify NLI</button>
+    </div>
+    <div id="out"></div>
+  </div>
+  <script>
+    async function runAsk() {
+      const query = document.getElementById("q").value;
+      const candidate_claim = document.getElementById("claim").value;
+      const d = await (await fetch("/api/ask", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({query, candidate_claim}) })).json();
+      document.getElementById("out").innerHTML = `<div class="card"><b>Faithfulness:</b> ${d.faithfulness * 100}% (Retries: ${d.retries})<p>${d.answer}</p>${d.verifications.map(v => `<div><small>[${v.label}] ${v.claim}</small></div>`).join("")}</div>`;
+    }
+  </script>
+</body>
+</html>
